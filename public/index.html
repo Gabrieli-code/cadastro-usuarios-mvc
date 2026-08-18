@@ -3,27 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <title>Exemplo Prático MVC - Node.js e SQLite</title>
+  <!-- Importa o CSS -->
+  <link rel="stylesheet" href="style.css"> 
 </head>
 <body>
-  <h1>Cadastro de Usuários (Padrão MVC)</h1>
-index.html :
-  <!-- Formulário Simples sem CSS -->
-  <label for="campoNome">Nome:</label>
-  <input type="text" id="campoNome" placeholder="Digite um nome aqui">
-  <button onclick="gravar()">Gravar no Banco</button>
-  <hr>
-  <h3>Nomes Gravados no Banco de Dados:</h3>
-  <ul id="listaNomes"></ul>
+  <div class="container">
+    <h1>Cadastro de Usuários (Padrão MVC)</h1>
+
+    <div class="form-group">
+      <label for="campoNome">Nome:</label>
+      <input type="text" id="campoNome" placeholder="Digite um nome aqui">
+      <button onclick="gravar()">Gravar no Banco</button>
+    </div>
+
+    <hr>
+
+    <h3>Nomes Gravados no Banco de Dados:</h3>
+    <ul id="listaNomes"></ul>
+  </div>
+
   <script>
-    // Dispara a busca assim que a página é carregada no navegador
     window.onload = buscarUsuarios;
-    // Função que busca a lista de usuários salvos no banco
+
     async function buscarUsuarios() {
- const resposta = await fetch('/usuarios');
+      const resposta = await fetch('/usuarios');
       const usuarios = await resposta.json();
       renderizarLista(usuarios);
     }
-    // Função que envia o nome digitado para o servidor
+
     async function gravar() {
       const input = document.getElementById('campoNome');
       const nomeDigitado = input.value;
@@ -31,26 +38,26 @@ index.html :
         alert("Por favor, digite um nome!");
         return;
       }
-      // Executa a requisição POST para o Back-end
+
       const resposta = await fetch('/salvar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nome: nomeDigitado })
       });
+
       if (!resposta.ok) {
         alert("Erro ao gravar usuário.");
         return;
       }
+
       const usuariosAtualizados = await resposta.json();
-      // Limpa o campo de entrada
       input.value = '';
-      // Atualiza a exibição na página
       renderizarLista(usuariosAtualizados);
     }
-    // Desenha os elementos de lista <li> na página HTML
+
     function renderizarLista(usuarios) {
       const ul = document.getElementById('listaNomes');
-      ul.innerHTML = ''; // Limpa a lista existente
+      ul.innerHTML = '';
       usuarios.forEach(usuario => {
         const li = document.createElement('li');
         li.textContent = `#${usuario.id} - ${usuario.nome}`;
